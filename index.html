@@ -420,6 +420,31 @@ h2.sig-lit::after{content:"";position:absolute;left:-6px;right:-6px;bottom:.08em
 @keyframes sigbox{0%{outline:3px solid rgba(231,180,90,0);outline-offset:14px}16%{outline:3px solid rgba(231,180,90,1);outline-offset:4px}55%{outline:3px solid rgba(231,180,90,.7);outline-offset:4px}100%{outline:3px solid rgba(231,180,90,0);outline-offset:4px}}
 @media(prefers-reduced-motion:reduce){.sig-box{animation:none}}
 .sig .edge{stroke:#e7b45a;stroke-width:2.5;opacity:0;filter:drop-shadow(0 0 6px rgba(231,180,90,.9))}
+.reader img.pimg{display:block;width:100%;height:auto;border-radius:10px;margin:18px 0;border:1px solid rgba(31,26,21,.12)}
+.reader code{font-family:var(--mono);font-size:.9em;background:rgba(31,26,21,.06);padding:1px 5px;border-radius:4px}
+.reader .photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 6px}
+.reader .photos img{width:100%;height:auto;border-radius:10px;border:1px solid rgba(31,26,21,.12);display:block}
+.reader .photos figcaption{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.4}
+@media(max-width:600px){.reader .photos{grid-template-columns:1fr}}
+.posts{grid-template-columns:repeat(6,1fr)}
+.post{position:relative}
+.post .ptxt{display:flex;flex-direction:column;gap:10px;flex:1}
+.post.s2{grid-column:span 2}.post.s3{grid-column:span 3}.post.s4{grid-column:span 4}.post.s6{grid-column:span 6}
+/* chip pins along the left edge of each note */
+.post::before{content:"";position:absolute;left:-6px;top:24px;bottom:24px;width:6px;border-radius:2px;background:repeating-linear-gradient(to bottom,rgba(212,168,75,.75) 0 7px,transparent 7px 16px);opacity:.55;transition:opacity .25s}
+.post:hover::before{opacity:1}
+.post.t0{background:linear-gradient(180deg,#efe6cf 0,var(--cream) 70px);border:1px solid rgba(212,168,75,.55);box-shadow:inset 0 3px 0 #d4a84b}
+.post.t0 .meta{color:var(--bottle)}
+.post.t2{background:transparent;border:1px solid rgba(181,83,42,.35)}
+.post.t2 h3{font-style:italic}
+.post.feat{background:#14231c;border-color:rgba(212,168,75,.35)}
+.post.feat{padding:30px 34px;justify-content:center}.post.feat h3{color:var(--cream);font-size:32px;max-width:22ch}.post.feat p{max-width:60ch}.post.feat p{color:#c9c0ad}.post.feat .meta{color:var(--gold2)}.post.feat .more{color:var(--gold2)}
+.post.feat.pic{flex-direction:row;align-items:stretch;gap:26px;padding:18px 26px 18px 18px}
+.post.feat .thumb{flex:0 0 40%;border-radius:10px;overflow:hidden;aspect-ratio:4/3;align-self:center}
+.post.feat .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.post.feat .ptxt{justify-content:center}
+@media(max-width:900px){.posts{grid-template-columns:1fr 1fr}.post.s2,.post.s3{grid-column:span 1}.post.s4,.post.s6{grid-column:span 2}}
+@media(max-width:600px){.posts{grid-template-columns:1fr}.post.s2,.post.s3,.post.s4,.post.s6{grid-column:span 1}.post.feat.pic{flex-direction:column;padding:18px}.post.feat .thumb{flex:none;height:200px}.post::before{left:-4px;width:4px}}
 </style>
 </head>
 <body>
@@ -504,7 +529,7 @@ h2.sig-lit::after{content:"";position:absolute;left:-6px;right:-6px;bottom:.08em
       <p>My piece: the FPGA change detector (160x120 BRAM reference frame, 8x8 settle filter, event FIFO and a GIC interrupt to the ARM), the bare-metal ARM firmware (camera calibration, occlusion recovery, interrupt and WFI sleep), a 50 MHz timing fix in the hue histogram block, and the Vivado integration of the team's RTL blocks.</p>
       <p>Measured on the board: detection runs in fabric at 60 fps with no CPU load. The same detection on the ARM alone took 85.6 ms per frame (11.6 fps max). With interrupt and sleep, idle CPU fell from 100% polling to about 16%.</p>
       <div class="chips"><span>SystemVerilog</span><span>Zynq-7000</span><span>Pcam 5C</span><span>BRAM</span><span>AXI</span><span>GIC interrupts</span><span>WFI sleep</span></div>
-      <button class="rm" data-rm="hind">Read more &rarr;</button>
+      <button class="rm" data-rm="hind">Read more &rarr;</button> <a class="rm" href="https://youtu.be/esYZUovMi_A?t=508" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Watch the demo ↗</a>
     </div>
     <div class="demo"><div class="dlabel">what the lamp sees</div><div class="illu">illustration</div><canvas id="dHind" width="720" height="380"></canvas>
       <div class="dbar" id="hindBar"><span>find:</span></div></div>
@@ -699,7 +724,9 @@ const $ = s => document.querySelector(s);
 function hiDPI(c){ const r = c.getContext('2d'); return r; }
 
 /* reveal */
-const rvIO = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); rvIO.unobserve(e.target);} }),{threshold:.15});
+const rvIO = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); rvIO.unobserve(e.target);} }),{threshold:.05});
+(function(){ let q = 0; const check = ()=>{ q = 0; const h = innerHeight; document.querySelectorAll('.rv:not(.in)').forEach(el=>{ const r = el.getBoundingClientRect(); if(r.top < h*0.95 && r.bottom > 0){ el.classList.add('in'); rvIO.unobserve(el); } }); };
+  addEventListener('scroll', ()=>{ if(!q) q = requestAnimationFrame(check); }, {passive:true}); addEventListener('load', check); setTimeout(check, 1200); })();
 document.querySelectorAll('.rv').forEach(el=>rvIO.observe(el));
 
 /* run-when-visible helper */
@@ -1493,6 +1520,16 @@ end koluvu steps */
 /* notes */
 (function(){
   const posts = [
+    {date:'Dec 2026', tag:'FPGA', title:'Why moving detection into the FPGA let my ARM core sleep', excerpt:'What benchmarking an overhead camera on a Zybo Z7-10 taught me about hardware-software partitioning, timing closure and fair comparisons.', body:[
+      '<img class="pimg" src="img/hindsight-hdmi.jpg" alt="Live HDMI view with a green box around a tagged item, the camera arm and the desk below" loading="lazy">',
+      'In our EE 277 project, Hindsight Lamp, an overhead Pcam 5C watches a desk so the lamp can remember where tagged items were left and point a spotlight at them. The camera runs at 720p60 (55.3 million pixels per second) on a small Zybo Z7-10. The desk sits completely still most of the time, so burning an ARM core to check pixels every frame made no sense.',
+      'Instead of reading frames back from DDR on the Cortex-A9, our pipeline downscales 1280x720 to 160x120 (keeping 1 pixel per 8x6 block) and feeds <code>hs_detect</code>, the change detector I designed in the FPGA fabric. At 160x120, the entire desk reference frame fits in about 9 on-chip BRAM tiles (about 38.4 KB). Every frame, the detector compares incoming pixels against BRAM, counts changes in 8x8 cells, waits 5 frames for motion to settle, and pushes one compact event into a FIFO with GIC interrupt 64.',
+      'That pipeline gave me my first real timing-closure fight. Our initial build failed 50 MHz setup timing by 0.077 ns because our team\'s hue histogram block picked the dominant colour bin using a 12-way search in a single cycle (26 logic levels). I rewrote <code>hue_hist</code> to track the leading bin incrementally as pixels stream in, which cut the path down to one comparator per pixel and closed timing cleanly.',
+      'To check whether the FPGA block was actually worth the fabric, I wrote two ARM-only benchmarks reading live VDMA frames from DDR. Reading and averaging all 921,600 pixels took 85.6 ms per frame (11.6 fps max), which cannot keep up with 60 fps. To make it a fair fight, I also timed an ARM version doing the exact same 1-of-48 subsampling as our FPGA: it ran in 6.7 ms per frame. Fast enough for 60 fps, yes, but it still pinned 40% of one core continuously, so the processor could never sleep.',
+      'Moving detection into the FPGA took detection off the CPU entirely. Once I attached our detector, keypad and 20 Hz private-timer interrupts (IRQs 64, 65 and 29) onto Digilent\'s existing GIC table and put the main loop into ARM <code>wfi</code>, idle CPU usage fell from 100% polling down to about 16% average (12.2% on quiet seconds, 27.3% on lighting-check seconds).',
+      '<img class="pimg" src="img/hindsight-spot.jpg" alt="The spotlight landing on a set of keys, with the HDMI view above" loading="lazy">',
+      'The biggest lesson for me was not just that FPGAs are faster than CPUs. Even when a processor can technically keep up, keeping continuous pixel work in fabric is what lets the rest of the system go quiet.',
+      '<a href="https://youtu.be/esYZUovMi_A?t=508" target="_blank" rel="noopener">Watch the live demo ↗</a> · <a href="https://youtu.be/esYZUovMi_A" target="_blank" rel="noopener">full walkthrough ↗</a>']},
     {date:'Dec 2026', tag:'RTL', title:'What a barrel shifter taught me about parameters', excerpt:'My first parameterized RTL module, and why the pipelined CORDIC engine did not need it.', body:[
       'My first piece of our EE 271 CORDIC engine was a barrel shifter. Every CORDIC iteration shifts x and y right by i, so the iterative engine needs a shifter that can move a word by any amount from zero up to the iteration count, in a single clock.',
       'I wrote it with the width as a parameter. The shift amount needs $clog2 of the largest shift in bits, and the shifter becomes that many stages, each one either shifting by a power of two or passing the word straight through. Because x and y are signed, every right shift copies the sign bit in rather than zeros. Get that wrong and negative numbers quietly turn into large positive ones.',
@@ -1514,8 +1551,14 @@ end koluvu steps */
       'About two years into the job I started relearning embedded systems on my own. Moving straight into hardware with no hardware experience was not realistic, so I came to San José State for an MSEE, where my software years count instead of starting over. Now I write SystemVerilog, read timing reports, and think about where every byte lives. It is slower, and I love it. And one day, I would love for a chip I designed to go to space.']}
   ];
   const wrap = $('#posts'), modal = $('#modal');
-  posts.forEach(p=>{ const b = document.createElement(p.soon?'div':'button'); b.className = 'post rv' + (p.soon?' soon':''); b.innerHTML = `<div class="meta">${p.date} · ${p.tag}</div><h3>${p.title}</h3><p>${p.excerpt}</p><div class="more">${p.soon?'drafting…':'Read →'}</div>`;
-    if(!p.soon) b.onclick = ()=>{ $('#mMeta').textContent = p.date+' · '+p.tag; $('#mTitle').textContent = p.title; $('#mBody').innerHTML = p.body.map(t=>`<p>${t}</p>`).join(''); modal.classList.add('on'); document.body.style.overflow = 'hidden'; };
+  /* two per row; technical notes first and darkest, project stories next, personal stories last */
+  const tier = t=>/^(FPGA|RTL|Hardware|Embedded)$/.test(t) ? 0 : /^(Career|Personal|Life)$/.test(t) ? 2 : 1;
+  posts.sort((a,b)=>tier(a.tag)-tier(b.tag));
+  posts.forEach((p,i)=>{ const b = document.createElement(p.soon?'div':'button'); const sp = (i === posts.length-1 && posts.length%2) ? 6 : 3, feat = false;
+    const pic = null;
+    b.className = 'post rv s'+sp + ' t'+tier(p.tag) + (p.soon?' soon':'');
+    b.innerHTML = (pic ? `<div class="thumb"><img src="${pic[1]}" alt="" loading="lazy"></div>` : '') + `<div class="ptxt"><div class="meta">${p.date} · ${p.tag}</div><h3>${p.title}</h3><p>${p.excerpt}</p><div class="more">${p.soon?'drafting…':'Read →'}</div></div>`;
+    if(!p.soon) b.onclick = ()=>{ $('#mMeta').textContent = p.date+' · '+p.tag; $('#mTitle').textContent = p.title; $('#mBody').innerHTML = p.body.map(t=>t.startsWith('<img')?t:`<p>${t}</p>`).join(''); modal.classList.add('on'); document.body.style.overflow = 'hidden'; };
     wrap.appendChild(b); rvIO.observe(b); });
   const close = ()=>{ modal.classList.remove('on'); document.body.style.overflow = ''; };
   $('#mx').onclick = close; modal.addEventListener('click', e=>{ if(e.target===modal) close(); }); addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
@@ -1532,7 +1575,7 @@ end koluvu steps */
     waste:{meta:'Embedded World North America · Anaheim · Sep 2026',title:'Machine-vision waste sorter',lead:'I led a team of four to runner-up in the ASUS-sponsored Sustainability Challenge: a vision system that sorts waste on a conveyor, built in two days.',stats:[['Runner-up','Sustainability track'],['12','teams at the event'],['83.3%','test accuracy'],['7','material classes']],secs:[['What we built',['A MobileNetV3-Small classifier deployed through ONNX Runtime on the Qualcomm QRB2210-based Arduino UNO Q','Seven material classes, routed to compost, recycling or trash','Trained on RealWaste and TrashNet, mixed with our own validation data','Linux-side Python inference integrated with the STM32U585 firmware','An OLED display driver ported to the board\'s Zephyr-based core, so every decision shows on screen']],['The constraint',['The conveyor was too small for real trash and had a DC motor but no servo, so nothing could push an item into a bin','We could have overfit to the few demo pieces on the table. We built for real waste instead, which cost us first place: the winner trained on about 200 images of the demo items']],['Next',['Continuing it as a side project: real waste and an actuator that actually sorts']]],stack:['MobileNetV3','ONNX Runtime','Arduino UNO Q','App Lab','STM32U585','Zephyr','Python']},
     cordic:{meta:'SJSU EE 271 · team of four · Oct to Dec 2026',title:'Pipelined fixed-point CORDIC engine',lead:'A parameterized, pipelined CORDIC engine in SystemVerilog for field-oriented motor control. It turns stationary-frame components and rotor angle into motor-aligned d/q components using only shifts and adds.',secs:[['My piece',['The parameterized barrel shifter that performs every 2⁻ⁱ shift','The pipelined engine: one result per clock, valid/ready, skid buffer, configurable register ranks','The precision path: guard bits, x K carry-save tree, banker\'s rounding, saturation, overflow flags','A bit-exact SystemVerilog reference model and testbenches']],['Results',['In 45 nm synthesis the pipeline reaches 912 MHz against 425 MHz for the iterative engine, at about 4.5x the area (synthesis only, no place and route)','A multicycle output option met 3.0 ns (333 MHz) in Synopsys Design Compiler','20,000 checks pass in Synopsys VCS']],['The project',['Configurable word width and pipeline depth','Synthesis of several configurations to compare accuracy, latency, clock frequency and resource use']],['Why it matters',['Motor controllers run these transforms continuously. CORDIC does trigonometry without multipliers: give up a little precision, win area, power and clock speed']]],stack:['SystemVerilog','Fixed-point','Pipelining','Synopsys VCS','Synopsys Design Compiler']},
 
-    hind:{meta:'SJSU EE 277 · team of four · Nov to Dec 2026',title:'Hindsight Lamp',lead:'An overhead lamp with a camera that remembers where things were left. When something is put down or moved, the FPGA notices the change and the ARM core records what it was, where and when. Press the item\'s key and a pan-tilt spotlight lights it up, while the HDMI screen shows when it was last seen. It never records video, only a short log of changes.',secs:[['My piece',['The FPGA change detector: 160x120 BRAM reference frame, 8x8 settle filter, event FIFO and a GIC interrupt to the ARM','The bare-metal ARM firmware: camera calibration, occlusion recovery, interrupt and WFI sleep','A 50 MHz timing fix in the hue histogram block','The Vivado integration of the team\'s RTL blocks']],['Results (measured on the board)',['Detection runs in fabric at 60 fps with no CPU load','The same detection on the ARM alone took 85.6 ms per frame (11.6 fps max)','With interrupt and sleep, idle CPU fell from 100% polling to about 16%']]],stack:['SystemVerilog','Zynq-7000','Zybo Z7-10','Pcam 5C','BRAM','AXI','GIC interrupts','WFI sleep','Vivado']},
+    hind:{meta:'SJSU EE 277 · team of four · Nov to Dec 2026',title:'Hindsight Lamp',lead:'An overhead lamp with a camera that remembers where things were left. When something is put down or moved, the FPGA notices the change and the ARM core records what it was, where and when. Press the item\'s key and a pan-tilt spotlight lights it up, while the HDMI screen shows when it was last seen. It never records video, only a short log of changes.',secs:[['My piece',['The FPGA change detector: 160x120 BRAM reference frame, 8x8 settle filter, event FIFO and a GIC interrupt to the ARM','The bare-metal ARM firmware: camera calibration, occlusion recovery, interrupt and WFI sleep','A 50 MHz timing fix in the hue histogram block','The Vivado integration of the team\'s RTL blocks']],['Results (measured on the board)',['Detection runs in fabric at 60 fps with no CPU load','The same detection on the ARM alone took 85.6 ms per frame (11.6 fps max)','With interrupt and sleep, idle CPU fell from 100% polling to about 16%']]],stack:['SystemVerilog','Zynq-7000','Zybo Z7-10','Pcam 5C','BRAM','AXI','GIC interrupts','WFI sleep','Vivado'],link:['Watch the live demo on YouTube','https://youtu.be/esYZUovMi_A?t=508']},
 
     cardy:{meta:'GVP College of Engineering · BTech · Dec 2018 to Apr 2019',title:'Cardy Heart',lead:'A solar-powered biomedical wearable that tracks heart signals, pulse and motion, and alerts a phone when something looks wrong.',secs:[['What we built',['Integrated AD8232 ECG, pulse-rate and ADXL335 accelerometer sensors','Read them through an MCP3008 SPI ADC, with a 0.96-inch I²C OLED display','Ran it all on a solar-powered Raspberry Pi']],['My part',['Led the team of four','Wrote the acquisition firmware, the alerts and the Android communication']],['Next',['Taking it from prototype wiring to a custom PCB']]],stack:['Raspberry Pi','AD8232 ECG','ADXL335','MCP3008','SPI','I²C','Android']}
   };
@@ -1572,6 +1615,7 @@ end koluvu steps */
   }
   const esc = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   P.fpga.chart = sweepSVG; P.fpga.chartInit = sweepInit;
+  P.hind.chart = ()=>`<h4>On the bench</h4><div class="photos"><figure><img src="img/hindsight-hdmi.jpg" alt="HDMI view with a green box around a tagged item" loading="lazy"><figcaption>The FPGA marks a tagged item on the live HDMI view.</figcaption></figure><figure><img src="img/hindsight-spot.jpg" alt="Spotlight landing on the keys" loading="lazy"><figcaption>Ask for the keys and the spotlight lands on them.</figcaption></figure></div>`;
   document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{
     const d = P[b.dataset.rm]; if(!d) return;
     $('#mMeta').textContent = d.meta; $('#mTitle').textContent = d.title;
